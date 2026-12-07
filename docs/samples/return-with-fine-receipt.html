@@ -1,0 +1,255 @@
+<!doctype html>
+<!-- Static sample captured from the running application with the seed data. Links and forms are inactive. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Return Receipt · City Central Library</title>
+    <style>
+/* Smart Library theme */
+:root {
+    --bg: #f4f5f1; --surface: #ffffff; --text: #1c2523; --muted: #5d6b67; --border: #dde2dc;
+    --primary: #0f6b5c; --primary-text: #ffffff; --accent: #e6a43a;
+    --side: #12332e; --side-text: #cfe0db;
+    --ok: #1c7a46; --ok-bg: #e1f3e8; --warn: #8a5a00; --warn-bg: #fdf0d5; --bad: #b3261e; --bad-bg: #fce8e6;
+    --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.04);
+}
+:root[data-theme="dark"] {
+    --bg: #111715; --surface: #1a2321; --text: #e6ece9; --muted: #9db0aa; --border: #2d3a37;
+    --primary: #3fb59f; --primary-text: #06211c; --side: #0b1f1c;
+    --ok: #7fdca5; --ok-bg: #15382a; --warn: #f4c66a; --warn-bg: #3a2e12; --bad: #ff9d95; --bad-bg: #44201d;
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--primary); }
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
+h3 { font-size: 1rem; margin: .2rem 0; }
+small { color: var(--muted); font-size: .82rem; }
+.muted { color: var(--muted); }
+.right { text-align: right; }
+.text-danger { color: var(--bad); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--surface); padding: .5rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* layout */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; flex-shrink: 0; background: var(--side); color: var(--side-text); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: .6rem; padding: 1.1rem 1rem; font-weight: 700; line-height: 1.2; }
+.brand-mark { background: var(--accent); color: #24190a; border-radius: 8px; padding: .35rem .5rem; font-size: .85rem; }
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; padding: 0 .6rem; flex: 1; }
+.sidebar nav a { color: var(--side-text); text-decoration: none; padding: .55rem .7rem; border-radius: 8px; display: flex; gap: .7rem; }
+.sidebar nav a:hover { background: rgba(255,255,255,.08); }
+.sidebar nav a.active { background: rgba(255,255,255,.14); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+.icon { width: 1.2rem; text-align: center; }
+.signout { padding: 1rem; display: grid; gap: .6rem; border-top: 1px solid rgba(255,255,255,.12); }
+.signout small { display: block; color: var(--side-text); }
+.signout .btn { background: transparent; color: var(--side-text); border-color: rgba(255,255,255,.25); }
+.content { flex: 1; min-width: 0; }
+.topbar { display: flex; align-items: center; gap: .8rem; padding: .8rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.topbar h1 { flex: 1; }
+.topbar .menu-btn { display: none; }
+main { padding: 1.5rem; max-width: 1300px; }
+/* cards and grids */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem; margin-bottom: 1.1rem; }
+.grid { display: grid; gap: 1.1rem; align-items: start; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.1rem; }
+.stat { display: flex; flex-direction: column; text-decoration: none; color: var(--text); border-top: 4px solid var(--primary); }
+.stat span { color: var(--muted); }
+.stat strong { font-size: 2rem; line-height: 1.25; }
+.stat-danger { border-top-color: var(--bad); }
+a.stat:hover { transform: translateY(-2px); transition: transform .15s; }
+/* forms */
+label { display: block; margin-bottom: .8rem; font-weight: 600; font-size: .9rem; }
+label small, .field-error { display: block; font-weight: 400; }
+input, select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .5rem .65rem; width: 100%; margin-top: .25rem; font-weight: 400; }
+input[type=checkbox] { width: auto; margin: 0 .35rem 0 0; }
+input:disabled { opacity: .6; }
+.invalid { border-color: var(--bad); }
+.field-error { color: var(--bad); font-size: .82rem; }
+fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 .8rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.span-2 { grid-column: 1 / -1; }
+.check { display: inline-flex; align-items: center; margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.filters input, .filters select { width: auto; margin: 0; }
+.filters input[type=search] { flex: 1 1 260px; }
+.filters label { margin: 0; display: inline-flex; gap: .4rem; align-items: center; }
+.inline-form { display: flex; gap: .4rem; align-items: center; margin-bottom: .4rem; }
+.inline-form input, .inline-form select { margin: 0; width: auto; min-width: 0; flex: 1; }
+.inline-form input[type=number] { width: 6rem; flex: 0 0 6rem; }
+.edit-list { list-style: none; padding: 0; margin: .8rem 0 0; }
+.cover-field { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+/* buttons */
+.btn { display: inline-block; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: .48rem .9rem; }
+.btn:hover { filter: brightness(.96); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+.btn-danger { color: var(--bad); border-color: var(--bad); }
+.btn-sm { padding: .22rem .6rem; font-size: .83rem; }
+.btn-block { display: block; width: 100%; }
+.actions, .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .5rem; }
+.toolbar { justify-content: flex-end; margin: 0 0 .8rem; }
+/* action cells stay table cells so row borders line up */
+.row-actions { white-space: nowrap; }
+.row-actions > * { display: inline-block; vertical-align: middle; margin: 0 .3rem 0 0; }
+.row-actions > .inline-form { display: inline-flex; }
+/* tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .6rem .55rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+tbody tr:hover { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+/* badges, alerts, toasts */
+.badge { display: inline-block; padding: .12rem .55rem; border-radius: 99px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.badge-success, .alert-success { background: var(--ok-bg); color: var(--ok); }
+.badge-warning, .alert-warning { background: var(--warn-bg); color: var(--warn); }
+.badge-danger, .alert-danger { background: var(--bad-bg); color: var(--bad); }
+.badge-neutral { background: var(--border); color: var(--text); }
+.alert { padding: .65rem .9rem; border-radius: 8px; margin-bottom: .8rem; }
+.toasts { position: fixed; right: 1rem; bottom: 1rem; display: grid; gap: .5rem; z-index: 100; max-width: min(380px, calc(100vw - 2rem)); }
+.toast { display: flex; gap: .8rem; align-items: start; background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 8px; padding: .75rem .9rem; box-shadow: 0 8px 24px rgba(0,0,0,.18); animation: slide .25s ease-out; }
+.toast-danger { border-left-color: var(--bad); }
+.toast-warning { border-left-color: var(--accent); }
+.toast button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1.1rem; line-height: 1; margin-left: auto; }
+@keyframes slide { from { transform: translateX(30px); opacity: 0; } }
+/* dashboard */
+.chart { display: flex; align-items: flex-end; gap: 4px; height: 150px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar { width: 100%; max-width: 26px; background: var(--primary); border-radius: 4px 4px 0 0; min-height: 2px; }
+.bar-value, .bar-label { font-size: .72rem; color: var(--muted); }
+.rank { margin: 0; padding-left: 1.2rem; }
+.rank li { padding: .3rem 0; }
+.rank li span { display: inline-block; width: calc(100% - 2.5rem); }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { border-left: 3px solid var(--border); padding: 0 0 .7rem .8rem; }
+.timeline small { display: block; }
+.empty { text-align: center; color: var(--muted); padding: 1rem; }
+/* catalog */
+.cover { width: 96px; height: 136px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.cover-sm { width: 38px; height: 54px; border-radius: 4px; }
+.cover-gen { display: flex; align-items: center; justify-content: center; color: #fff; font: 700 2rem Georgia, serif; border-left: 5px solid rgba(0,0,0,.25); }
+.cover-sm.cover-gen { font-size: 1rem; border-left-width: 3px; }
+.tone-0 { background: #0f6b5c; } .tone-1 { background: #8c3b2e; } .tone-2 { background: #31527a; }
+.tone-3 { background: #6a4a7c; } .tone-4 { background: #8a6414; } .tone-5 { background: #3f5f2f; }
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.1rem; margin-bottom: 1rem; }
+.book { display: flex; gap: 1rem; margin: 0; }
+.book p { margin: .2rem 0 .4rem; }
+.book form { margin-top: .5rem; }
+.loading { opacity: .5; }
+.pagination { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.page { padding: .35rem .75rem; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; background: var(--surface); }
+.page.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.page.disabled { color: var(--muted); opacity: .5; }
+.tabs { display: flex; gap: 1rem; margin-bottom: 1rem; }
+.tabs a { text-decoration: none; padding-bottom: .3rem; border-bottom: 3px solid transparent; }
+.tabs a.active { border-color: var(--accent); font-weight: 700; }
+/* picker */
+.picker { position: relative; margin-bottom: 1rem; }
+.picker label { margin-bottom: .2rem; }
+.picker-list { position: absolute; z-index: 20; left: 0; right: 0; list-style: none; margin: 0; padding: .25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.2); max-height: 300px; overflow-y: auto; }
+.picker-list button { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: .45rem .6rem; border-radius: 6px; cursor: pointer; }
+.picker-list button:hover, .picker-list button:focus { background: var(--border); }
+.picker-list small { display: block; }
+/* detail views and receipts */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.2rem; margin: 0 0 1rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.fine-preview { display: flex; gap: 2rem; background: var(--bg); border-radius: 8px; padding: .8rem 1rem; }
+.fine-preview strong { display: block; font-size: 1.6rem; }
+.receipt { max-width: 620px; margin-inline: auto; }
+.receipt-head { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 2px dashed var(--border); margin-bottom: 1rem; }
+.totals td:last-child { text-align: right; }
+.totals .grand td { font-weight: 700; font-size: 1.1rem; }
+/* sign-in */
+.centered { min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: linear-gradient(135deg, var(--side), var(--primary)); }
+.auth-card { width: min(380px, 100%); padding: 1.8rem; }
+.auth-card .brand { padding: 0 0 1rem; }
+.auth-card h1 { margin-bottom: 1rem; }
+/* responsive */
+@media (max-width: 900px) {
+    .sidebar { position: fixed; z-index: 40; left: 0; transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; }
+    .sidebar-open .sidebar { transform: none; visibility: visible; box-shadow: 0 0 0 100vmax rgba(0,0,0,.45); }
+    .topbar .menu-btn { display: inline-block; }
+    .grid-2, .form-grid { grid-template-columns: minmax(0, 1fr); }
+    main { padding: 1rem; }
+    .topbar { padding: .7rem 1rem; }
+}
+@media (max-width: 480px) {
+    .book-grid { grid-template-columns: minmax(0, 1fr); }
+    .chart { gap: 2px; }
+}
+/* print */
+@media print {
+    :root, :root[data-theme="dark"] { --bg: #fff; --surface: #fff; --text: #000; --muted: #444; --border: #bbb; }
+    .sidebar, .topbar, .toasts, .no-print, .skip { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .card { box-shadow: none; border: 0; padding: 0; }
+    .table-wrap { overflow: visible; }
+}
+</style>
+</head>
+    <body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand"><span class="brand-mark">SL</span><span>City Central Library</span></div>
+        <nav>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">⌂</span>Dashboard</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">⌕</span>Catalog</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">↗</span>Issue Book</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">↙</span>Loans &amp; Returns</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">◷</span>Reservations</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">☺</span>Members</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">¤</span>Fines</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">≡</span>Reports</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">✎</span>Authors &amp; Categories</a>
+                            <a href="#" class=""><span class="icon" aria-hidden="true">●</span>My Account</a>
+                    </nav>
+        <form method="post" action="#" class="signout">
+            <input type="hidden" name="csrf_token" value="sample">            <div><strong>Priya Raman</strong><small>Librarian</small></div>
+            <button class="btn btn-block">Sign out</button>
+        </form>
+    </aside>
+    <div class="content">
+        <header class="topbar">
+            <button type="button" class="btn menu-btn" data-toggle-sidebar aria-label="Open menu">☰</button>
+            <h1>Return Receipt</h1>
+            <button type="button" class="btn" data-toggle-theme aria-label="Toggle dark mode">◐</button>
+        </header>
+        <main id="main">
+    <div class="receipt card">
+    <div class="receipt-head">
+        <div><h2>City Central Library</h2><p class="muted">Return Receipt</p></div>
+        <div class="right"><strong>RET-000005</strong><br><small>Printed 05 Dec 2026, 13:46</small></div>
+    </div>
+    <dl class="facts">
+        <dt>Member</dt><dd>Alice Johnson (MEM-0001)</dd>
+        <dt>Book</dt><dd>A Brief History of Time — Stephen Hawking</dd>
+        <dt>ISBN</dt><dd>9780553380163</dd>
+        <dt>Issued on</dt><dd>15 Nov 2026</dd>
+        <dt>Due date</dt><dd><strong>29 Nov 2026</strong></dd>
+                    <dt>Returned on</dt><dd>05 Dec 2026</dd>
+            <dt>Overdue days</dt><dd>6</dd>
+            <dt>Condition</dt><dd>Good</dd>
+                        <dt>Received by</dt><dd>Priya Raman</dd>
+            </dl>
+            <table class="totals">
+            <tr><td>Fine (6 days × $0.50)</td><td>$3.00</td></tr>
+                                    <tr><td>Total paid to date</td><td>$1.00</td></tr>
+            <tr class="grand"><td>Balance due</td><td>$2.00</td></tr>
+            <tr><td>Payment status</td><td><span class="badge badge-warning">Partial</span></td></tr>
+        </table>
+        <div class="actions no-print">
+        <button type="button" class="btn btn-primary" data-print>Print receipt</button>
+                    <a class="btn" href="#">Member record</a>
+            <a class="btn" href="#">Next transaction</a>
+            </div>
+</div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
